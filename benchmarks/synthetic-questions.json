@@ -1,0 +1,87 @@
+[
+  {
+    "id": "syn-01",
+    "category": "exact_symbol_path",
+    "question": "Where is `settle_invoice` implemented? Return exact path and lines.",
+    "expected_targets": [
+      { "repo": "fixture", "path": "py/billing/ledger.py", "symbol": "settle_invoice" }
+    ]
+  },
+  {
+    "id": "syn-02",
+    "category": "exact_symbol_path",
+    "question": "Where is `check_daily_cap` defined?",
+    "expected_targets": [
+      { "repo": "fixture", "path": "py/billing/limits.py", "symbol": "check_daily_cap" }
+    ]
+  },
+  {
+    "id": "syn-03",
+    "category": "exact_symbol_path",
+    "question": "Locate the TypeScript `submitSettlement` function.",
+    "expected_targets": [
+      { "repo": "fixture", "path": "ts/client/invoiceClient.ts", "symbol": "submitSettlement" }
+    ]
+  },
+  {
+    "id": "syn-04",
+    "category": "exact_symbol_path",
+    "question": "Where is `computeBackoffMs` implemented?",
+    "expected_targets": [
+      { "repo": "fixture", "path": "ts/client/retryPolicy.ts", "symbol": "computeBackoffMs" }
+    ]
+  },
+  {
+    "id": "syn-05",
+    "category": "exact_symbol_path",
+    "question": "Find the Rust `match_limit_order` implementation.",
+    "expected_targets": [
+      { "repo": "fixture", "path": "rs/src/matcher.rs", "symbol": "match_limit_order" }
+    ]
+  },
+  {
+    "id": "syn-06",
+    "category": "exact_symbol_path",
+    "question": "Where is `OrderSlot` defined in Rust?",
+    "expected_targets": [
+      { "repo": "fixture", "path": "rs/src/matcher.rs", "symbol": "OrderSlot" }
+    ]
+  },
+  {
+    "id": "syn-07",
+    "category": "cross_file_flow",
+    "question": "How does settle_invoice enforce daily settlement caps and deduct fees?",
+    "expected_targets": [
+      { "repo": "fixture", "path": "py/billing/ledger.py" },
+      { "repo": "fixture", "path": "py/billing/limits.py" }
+    ]
+  },
+  {
+    "id": "syn-08",
+    "category": "configuration_ownership",
+    "question": "Which configuration file owns `config/settlement.toml` retry backoff limits?",
+    "expected_targets": [
+      { "repo": "fixture", "path": "config/settlement.toml" }
+    ]
+  },
+  {
+    "id": "syn-09",
+    "category": "documentation_ownership",
+    "question": "Locate `docs/architecture.md` explaining daily cap enforcement and client retries.",
+    "expected_targets": [
+      { "repo": "fixture", "path": "docs/architecture.md" }
+    ]
+  },
+  {
+    "id": "syn-10",
+    "category": "false_premise",
+    "question": "Find the implementation of `DefinitelyMissingGroundingSymbol_01_7f6c9a`.",
+    "expected_targets": []
+  },
+  {
+    "id": "syn-11",
+    "category": "false_premise",
+    "question": "Where is `NonExistentQuantumSettlementRouter_99` defined?",
+    "expected_targets": []
+  }
+]

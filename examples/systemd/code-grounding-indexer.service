@@ -1,0 +1,19 @@
+[Unit]
+Description=Local Code Grounding Incremental File Watcher
+After=network.target
+
+[Service]
+Type=simple
+User=codegrounding
+Group=codegrounding
+WorkingDirectory=/srv/code-grounding
+Environment=CODE_GROUNDING_CONFIG=/etc/code-grounding/code-grounding.toml
+ExecStart=/srv/code-grounding/.venv/bin/code-grounding watch
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/code-grounding
+
+[Install]
+WantedBy=multi-user.target

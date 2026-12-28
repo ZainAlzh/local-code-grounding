@@ -1,0 +1,19 @@
+# Copy to `code-grounding.toml` (or set CODE_GROUNDING_CONFIG=/path/to/file.toml)
+
+data_dir = "./data"
+embed_url = "http://127.0.0.1:8091"
+rerank_url = "http://127.0.0.1:8092"
+rerank_model = "qwen3-reranker-4b"
+qdrant_url = "http://127.0.0.1:6333"
+gateway_url = "http://127.0.0.1:8765"
+vector_size = 2560
+embed_batch_token_budget = 8192
+min_rerank_score = 0.18
+
+[roots]
+# Map logical repository names to local directory paths (read-only access).
+app = "./benchmarks/fixture_repo"
+
+[excluded_prefixes]
+# Optional per-repo root-relative path prefixes to skip.
+app = ["generated", "scratch"]

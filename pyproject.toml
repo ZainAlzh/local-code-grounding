@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-code-grounding"
+version = "0.1.0"
+description = "Self-hosted hybrid code retrieval, AST structural graph, and MCP grounding service."
+readme = "README.md"
+license = { text = "MIT OR Apache-2.0" }
+authors = [{ name = "Zain", email = "zain@cohorra.com" }]
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "mcp>=1.12,<2",
+  "prometheus-client>=0.21,<1",
+  "pydantic>=2.7,<3",
+  "qdrant-client>=1.14,<2",
+  "tokenizers>=0.20,<1",
+  "tree-sitter-language-pack>=0.9,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "watchfiles>=1.0,<2",
+]
+
+[project.optional-dependencies]
+hf = ["transformers>=4.51,<6"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/ZainAlzh/local-code-grounding"
+Repository = "https://github.com/ZainAlzh/local-code-grounding"
+Issues = "https://github.com/ZainAlzh/local-code-grounding/issues"
+
+[project.scripts]
+code-grounding = "code_grounding.cli:main"
+code-grounding-mcp = "code_grounding.mcp:main"
+
+[tool.setuptools.packages.find]
+include = ["code_grounding*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
