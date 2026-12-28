@@ -1,0 +1,292 @@
+[
+  {
+    "id": "self-01",
+    "category": "exact_symbol_lookup",
+    "question": "Where is `chunk_source` implemented to split repository files into AST-aware chunks?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py", "symbol": "chunk_source" }
+    ]
+  },
+  {
+    "id": "self-02",
+    "category": "exact_symbol_lookup",
+    "question": "Where is `extract_graph` defined to extract Tree-sitter symbols, imports, and call references?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/graph.py", "symbol": "extract_graph" }
+    ]
+  },
+  {
+    "id": "self-03",
+    "category": "exact_symbol_lookup",
+    "question": "Locate `create_app` that constructs the FastAPI grounding gateway.",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/api.py", "symbol": "create_app" }
+    ]
+  },
+  {
+    "id": "self-04",
+    "category": "exact_symbol_lookup",
+    "question": "Where is `code_provenance` implemented to SHA-256 hash the active API and search modules?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/api.py", "symbol": "code_provenance" }
+    ]
+  },
+  {
+    "id": "self-05",
+    "category": "exact_symbol_lookup",
+    "question": "Where is `open_db` defined for SQLite WAL, busy_timeout, and mmap setup?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/indexer.py", "symbol": "open_db" }
+    ]
+  },
+  {
+    "id": "self-06",
+    "category": "exact_symbol_lookup",
+    "question": "Locate `discover_watch_directories` used to register non-recursive watch directories.",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py", "symbol": "discover_watch_directories" }
+    ]
+  },
+  {
+    "id": "self-07",
+    "category": "exact_symbol_lookup",
+    "question": "Where is `_parse_roots_env` implemented to parse CODE_GROUNDING_ROOTS mappings?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/config.py", "symbol": "_parse_roots_env" }
+    ]
+  },
+  {
+    "id": "self-08",
+    "category": "exact_symbol_lookup",
+    "question": "Locate `validate_questions` in the retrieval benchmark evaluator script.",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "scripts/retrieval_benchmark.py", "symbol": "validate_questions" }
+    ]
+  },
+  {
+    "id": "self-09",
+    "category": "cross_file_flow",
+    "question": "How does the indexer build a staged generation, validate Qdrant chunk count parity, and atomically swap the current SQLite symlink?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/indexer.py" }
+    ]
+  },
+  {
+    "id": "self-10",
+    "category": "cross_file_flow",
+    "question": "How are secret filenames like .env, PEM private keys, and symlinks escaping repository roots rejected before indexing?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py" }
+    ]
+  },
+  {
+    "id": "self-11",
+    "category": "cross_file_flow",
+    "question": "How does the search engine fuse symbol matches, FTS5 lexical hits, and Qdrant dense vectors with reciprocal rank fusion before reranking?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" }
+    ]
+  },
+  {
+    "id": "self-12",
+    "category": "cross_file_flow",
+    "question": "How does reading a chunk compare live disk hashes against indexed sha256 digests and queue background stale refreshes?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" },
+      { "repo": "local-code-grounding", "path": "code_grounding/indexer.py" }
+    ]
+  },
+  {
+    "id": "self-13",
+    "category": "cross_file_flow",
+    "question": "How does watch mode reconcile startup vector drift and deduplicate rapid add and delete bursts across non-recursive directories?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/cli.py" },
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py" }
+    ]
+  },
+  {
+    "id": "self-14",
+    "category": "cross_file_flow",
+    "question": "How are relative Python, TypeScript, and Rust import references resolved to repository file paths at query time?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/graph.py" }
+    ]
+  },
+  {
+    "id": "self-15",
+    "category": "cross_file_flow",
+    "question": "How are repository roots, excluded prefixes, and vector dimensions loaded from TOML configuration and environment variables?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/config.py" },
+      { "repo": "local-code-grounding", "path": "code-grounding.example.toml" }
+    ]
+  },
+  {
+    "id": "self-16",
+    "category": "cross_file_flow",
+    "question": "Which Docker Compose services run Qdrant, the TEI embedding container, and the vLLM reranker container?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "compose.yaml" }
+    ]
+  },
+  {
+    "id": "self-17",
+    "category": "endpoint_ownership",
+    "question": "Which FastAPI route exposes Prometheus metrics and search stage latency histograms?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/api.py", "symbol": "create_app" }
+    ]
+  },
+  {
+    "id": "self-18",
+    "category": "endpoint_ownership",
+    "question": "Where is the verify-evidence HTTP endpoint handled and backed by chunk existence checks?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/api.py", "symbol": "create_app" },
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" }
+    ]
+  },
+  {
+    "id": "self-19",
+    "category": "endpoint_ownership",
+    "question": "Which MCP tool wraps hybrid repository search over stdio transport?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/mcp.py", "symbol": "repo_search" }
+    ]
+  },
+  {
+    "id": "self-20",
+    "category": "endpoint_ownership",
+    "question": "Where is `repo_impact` defined as an MCP tool along with its compatibility resource template?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/mcp.py", "symbol": "repo_impact" }
+    ]
+  },
+  {
+    "id": "self-21",
+    "category": "endpoint_ownership",
+    "question": "How does the MCP server manage its shared httpx client lifecycle and test client injection?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/mcp.py" }
+    ]
+  },
+  {
+    "id": "self-22",
+    "category": "endpoint_ownership",
+    "question": "Which operational script runs concurrent load queries against the search endpoint and checks status consistency?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "scripts/concurrent_query_load.py" }
+    ]
+  },
+  {
+    "id": "self-23",
+    "category": "ast_impact",
+    "question": "Where is `replace_file_graph` defined and called when updating AST graph rows for a single file?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/graph.py", "symbol": "replace_file_graph" },
+      { "repo": "local-code-grounding", "path": "code_grounding/indexer.py" }
+    ],
+    "impact_check": {
+      "target": "replace_file_graph",
+      "repo": "local-code-grounding",
+      "expected_definition_path": "code_grounding/graph.py",
+      "expected_inbound_paths": ["code_grounding/indexer.py", "tests/test_graph.py"],
+      "expected_test_paths": ["tests/test_graph.py"]
+    }
+  },
+  {
+    "id": "self-24",
+    "category": "ast_impact",
+    "question": "Where is `eligible_path` defined and invoked to filter files before indexing or chunk reads?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py", "symbol": "eligible_path" },
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" }
+    ],
+    "impact_check": {
+      "target": "eligible_path",
+      "repo": "local-code-grounding",
+      "expected_definition_path": "code_grounding/chunking.py",
+      "expected_inbound_paths": ["code_grounding/indexer.py", "code_grounding/search.py"],
+      "expected_test_paths": ["tests/test_generation_and_atomicity.py"]
+    }
+  },
+  {
+    "id": "self-25",
+    "category": "ast_impact",
+    "question": "Where is `locate_source` defined and called to map an absolute disk path back to its repository root?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py", "symbol": "locate_source" },
+      { "repo": "local-code-grounding", "path": "code_grounding/cli.py" },
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" }
+    ],
+    "impact_check": {
+      "target": "locate_source",
+      "repo": "local-code-grounding",
+      "expected_definition_path": "code_grounding/chunking.py",
+      "expected_inbound_paths": ["code_grounding/cli.py", "code_grounding/search.py"],
+      "expected_test_paths": ["tests/test_chunking.py"]
+    }
+  },
+  {
+    "id": "self-26",
+    "category": "ast_impact",
+    "question": "Where is `initialize_db` defined and called to create SQLite chunks, FTS5, and graph schema tables?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/indexer.py", "symbol": "initialize_db" }
+    ],
+    "impact_check": {
+      "target": "initialize_db",
+      "repo": "local-code-grounding",
+      "expected_definition_path": "code_grounding/indexer.py",
+      "expected_inbound_paths": ["code_grounding/indexer.py", "tests/test_graph.py"],
+      "expected_test_paths": ["tests/test_graph.py", "tests/test_generation_and_atomicity.py"]
+    }
+  },
+  {
+    "id": "self-27",
+    "category": "ast_impact",
+    "question": "Where is `is_within_root` implemented and called to guard against symlink traversal outside repository roots?",
+    "expected_targets": [
+      { "repo": "local-code-grounding", "path": "code_grounding/chunking.py", "symbol": "is_within_root" },
+      { "repo": "local-code-grounding", "path": "code_grounding/search.py" }
+    ],
+    "impact_check": {
+      "target": "is_within_root",
+      "repo": "local-code-grounding",
+      "expected_definition_path": "code_grounding/chunking.py",
+      "expected_inbound_paths": ["code_grounding/chunking.py", "code_grounding/search.py"],
+      "expected_test_paths": ["tests/test_chunking.py"]
+    }
+  },
+  {
+    "id": "self-28",
+    "category": "false_premise",
+    "question": "Where is `DistributedRaftConsensusLock` implemented for multi-node index election?",
+    "expected_targets": []
+  },
+  {
+    "id": "self-29",
+    "category": "false_premise",
+    "question": "Locate the GraphQL mutation handler in `code_grounding/graphql_gateway.py`.",
+    "expected_targets": []
+  },
+  {
+    "id": "self-30",
+    "category": "false_premise",
+    "question": "Find the implementation of `compute_bm25_neural_distillation_loss` in this repository.",
+    "expected_targets": []
+  },
+  {
+    "id": "self-31",
+    "category": "false_premise",
+    "question": "Where is `PostgresPgVectorBackend` registered as an alternative vector store?",
+    "expected_targets": []
+  },
+  {
+    "id": "self-32",
+    "category": "false_premise",
+    "question": "How does `oauth2_jwt_middleware` enforce bearer token scopes on `/v1/search`?",
+    "expected_targets": []
+  }
+]

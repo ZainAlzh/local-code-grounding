@@ -413,8 +413,7 @@ class SearchEngine:
                     "which",
                 }
             },
-            key=len,
-            reverse=True,
+            key=lambda term: (-len(term), term),
         )
         lowered = content.lower()
         position = next(

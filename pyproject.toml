@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75", "wheel"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,9 +7,27 @@ name = "local-code-grounding"
 version = "0.1.0"
 description = "Self-hosted hybrid code retrieval, AST structural graph, and MCP grounding service."
 readme = "README.md"
-license = { text = "MIT OR Apache-2.0" }
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 authors = [{ name = "Zain", email = "zain@cohorra.com" }]
 requires-python = ">=3.11"
+keywords = [
+  "code-search",
+  "mcp",
+  "tree-sitter",
+  "hybrid-retrieval",
+  "qdrant",
+  "fts5",
+  "code-graph",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries",
+]
 dependencies = [
   "fastapi>=0.115,<1",
   "httpx>=0.27,<1",

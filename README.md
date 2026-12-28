@@ -20,19 +20,48 @@ When coding agents work across large multi-language codebases, plain grep misses
 - **Hybrid RRF + cross-encoder reranking (`code_grounding/search.py`):** Runs symbol lookup, SQLite FTS5 BM25, and Qdrant cosine search with pushed-down `repo` / `path_prefix` / `language` filters, fuses candidates with Reciprocal Rank Fusion, scores excerpts through an OpenAI/vLLM `/v1/rerank` endpoint (`qwen3_reranker.jinja`), and hard-abstains when explicitly backticked symbols or paths do not exist. `read_chunk` compares live disk hashes against indexed hashes and queues background refreshes when stale.
 - **FastAPI gateway + MCP stdio server (`code_grounding/api.py`, `code_grounding/mcp.py`):** Exposes `/health`, `/metrics` (Prometheus), `/v1/status`, `/v1/search`, `/v1/chunks/{id}`, `/v1/symbols`, `/v1/impact`, and `/v1/verify-evidence`, plus a FastMCP server (`code-grounding-mcp`) exposing `repo_search`, `repo_read`, `repo_find_symbol`, `repo_impact`, and `repo_index_status`. Bind the HTTP API to `127.0.0.1` only; it is an unauthenticated local loopback service.
 
-## Quickstart (CPU-only tests & offline synthetic benchmark)
+## Quickstart (CPU-only tests & reproducible benchmarks)
 
-No GPU, Qdrant daemon, or model weights are required to run the full test suite or the end-to-end offline synthetic benchmark:
+No GPU, Qdrant daemon, or model weights are required to run the full test suite, the 32-query self-repo CPU retrieval ablation, or the 11-query multi-language synthetic CI fixture:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 pytest -v
+python benchmarks/run_real_repo_benchmark.py
 python benchmarks/run_synthetic_benchmark.py --offline
 ```
 
-Verified offline synthetic benchmark output in CI (self-contained Python/TypeScript/Rust fixture with deterministic hash embeddings and lexical overlap reranking; measures real SQLite FTS5, Tree-sitter AST graph, Qdrant `:memory:`, FastAPI gateway, and abstention logic, distinct from live GPU model runs):
+To stress-test indexing and retrieval against additional local repositories alongside `local-code-grounding`, pass `--extra-repo <name>=<path>` (repeatable):
+
+```sh
+python benchmarks/run_real_repo_benchmark.py --extra-repo mylib=/path/to/mylib
+```
+
+### Real-codebase CPU retrieval ablation (32 queries, self-repo)
+
+`benchmarks/run_real_repo_benchmark.py` indexes `local-code-grounding` itself (`code_grounding/`, `scripts/`, `tests/`, config, and docs; excluding `benchmarks/` so evaluation questions never leak into the index) onto a single SQLite WAL + Qdrant `:memory:` generation and compares **4 ablations** on `benchmarks/self-repo-questions.json` (8 exact symbol lookups, 8 cross-file flows, 6 REST/MCP endpoint ownership queries, 5 AST `/v1/impact` caller queries, and 5 false-premise abstention queries).
+
+Measured corpus (`5,345` Python LOC across `code_grounding/`, `scripts/`, and `tests/`; `27` indexed files, `134` chunks, `191` AST symbols, `2,015` AST references; note that two test files containing synthetic private-key fixtures are intentionally excluded by the secret scanner):
+
+- Index build + validate + activate time: **~165 ms**
+- Ground-truth target resolution: **1.00** (25/25 unique targets verified via `/v1/verify-evidence`)
+- AST `/v1/impact` exact resolution rate: **1.00** (5/5 definitions, inbound callers, and test edges)
+- Fabricated paths or symbols across all 4 ablations: **0**
+
+| Ablation | Description | Recall@1 | Recall@5 | Recall@10 | MRR@10 | Abstention | Citation Prec. | Query p50 ms | Query p95 ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `bm25_only` | SQLite FTS5 lexical only | `0.518` (14/27) | `0.963` (26/27) | `1.000` (27/27) | `0.705` | `0.800` (4/5) | `1.000` | `0.10` | `0.70` |
+| `ast_symbol_only` | AST chunk symbol/path table only | `0.518` (14/27) | `0.518` (14/27) | `0.518` (14/27) | `0.518` | `1.000` (5/5) | `1.000` | `0.05` | `0.13` |
+| `bm25_plus_ast_rrf` | Deterministic CPU BM25 + AST RRF | `0.667` (18/27) | `0.963` (26/27) | `1.000` (27/27) | `0.784` | `1.000` (5/5) | `1.000` | `0.13` | `0.75` |
+| `offline_hybrid` | Full `/v1/search` + CPU hash-projection dense proxy + lexical rerank* | `0.667` (18/27) | `0.889` (24/27) | `0.889` (24/27) | `0.754` | `1.000` (5/5) | `1.000` | `5.1` | `6.4` |
+
+*\*`offline_hybrid` exercises the full FastAPI `/v1/search` + Qdrant `:memory:` + rerank threshold + evidence-budget path using a deterministic blake2b CPU hash-projection dense proxy and lexical overlap reranker, NOT GPU neural `Qwen3-Embedding-4B` / `Qwen3-Reranker-4B` models. Pure CPU BM25 + AST RRF lifts Recall@1 by +14.9 pts and MRR@10 by +7.9 pts over BM25-only while reaching 5/5 abstention; `offline_hybrid` matches that Recall@1 (`0.667`) and 5/5 abstention while its 0.18 rerank threshold drops 3 low-overlap prose queries under the CPU lexical proxy, illustrating why GPU deployments pair hybrid RRF with neural cross-encoder reranking.*
+
+### Multi-language synthetic CI smoke fixture (11 queries)
+
+Separate from the 32-query self-repo ablation above, `benchmarks/run_synthetic_benchmark.py --offline` runs an 11-query smoke fixture (`benchmarks/fixture_repo/` covering Python, TypeScript, and Rust) in CI to guard multi-language Tree-sitter chunking, cross-language imports, `/v1/impact` graph traversal, and FastAPI/MCP contracts:
 
 | Metric | Result | Gate |
 |---|---|---|
@@ -42,7 +71,7 @@ Verified offline synthetic benchmark output in CI (self-contained Python/TypeScr
 | False-premise abstention rate | `1.00` (2/2) | `>= 0.80` |
 | `/v1/impact` AST graph resolution | `exact` (outbound + test edges) | `exact` |
 | Warm in-process service latency p95 | `~1.7-2.0 ms` | `< 500 ms` |
-| Automated pytest suite (Linux + macOS) | `20 passed` | all green |
+| Automated pytest suite (Linux + macOS) | `23 passed` | all green |
 
 ## Running with real local models (Qdrant + TEI + vLLM)
 
@@ -70,7 +99,7 @@ Verified offline synthetic benchmark output in CI (self-contained Python/TypeScr
 ## Repository layout
 
 - `code_grounding/`: Core package (`config.py`, `chunking.py`, `graph.py`, `indexer.py`, `search.py`, `api.py`, `mcp.py`, `cli.py`).
-- `benchmarks/`: Self-contained multi-language fixture repository (`fixture_repo/`), synthetic evaluation questions (`synthetic-questions.json`), and end-to-end offline/live runner (`run_synthetic_benchmark.py`).
+- `benchmarks/`: Self-repo 32-query CPU retrieval ablation (`self-repo-questions.json`, `run_real_repo_benchmark.py`) plus the 11-query multi-language synthetic CI smoke fixture (`fixture_repo/`, `synthetic-questions.json`, `run_synthetic_benchmark.py`).
 - `scripts/`: Generic operational helpers (`retrieval_benchmark.py`, `verify_models.py`, `count_chunks.py`, `concurrent_query_load.py`, `poll_freshness.py`, `mcp_smoke.py`).
 - `tests/`: Offline CPU pytest suite covering chunking, AST graph extraction, atomic generation lifecycle, crash rollback, symlink/path security, hybrid retrieval, FastAPI endpoints, MCP tools, and the synthetic benchmark.
 - `compose.yaml`, `qwen3_reranker.jinja`, `examples/systemd/`: Parameterized local deployment templates.
