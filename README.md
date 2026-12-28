@@ -1,6 +1,12 @@
 # local-code-grounding
 
-A self-hosted hybrid repository retrieval, Tree-sitter AST structural code graph, and MCP grounding service built for coding agents.
+A self-hosted hybrid repository retrieval, Tree-sitter AST structural code graph, and MCP grounding service built for coding agents. Companion to [`viz`](https://github.com/ZainAlzh/viz) in my local multi-agent stack ([github.com/ZainAlzh](https://github.com/ZainAlzh)).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-lifecycle-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/pipeline-lifecycle-light.png">
+  <img alt="local-code-grounding hybrid AST, FTS5, and Qdrant retrieval pipeline with fail-closed atomic generation swaps and offline synthetic CI metrics" src="assets/pipeline-lifecycle-dark.png">
+</picture>
 
 ## Why I built this
 
@@ -25,6 +31,18 @@ pip install -e ".[dev]"
 pytest -v
 python benchmarks/run_synthetic_benchmark.py --offline
 ```
+
+Verified offline synthetic benchmark output in CI (self-contained Python/TypeScript/Rust fixture with deterministic hash embeddings and lexical overlap reranking; measures real SQLite FTS5, Tree-sitter AST graph, Qdrant `:memory:`, FastAPI gateway, and abstention logic, distinct from live GPU model runs):
+
+| Metric | Result | Gate |
+|---|---|---|
+| Answerable retrieval recall@10 | `1.00` (9/9) | `>= 0.90` |
+| Citation precision | `1.00` | `>= 0.95` |
+| Fabricated paths or symbols | `0` | `== 0` |
+| False-premise abstention rate | `1.00` (2/2) | `>= 0.80` |
+| `/v1/impact` AST graph resolution | `exact` (outbound + test edges) | `exact` |
+| Warm in-process service latency p95 | `~1.7-2.0 ms` | `< 500 ms` |
+| Automated pytest suite (Linux + macOS) | `20 passed` | all green |
 
 ## Running with real local models (Qdrant + TEI + vLLM)
 
